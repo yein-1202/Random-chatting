@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마음을 담은 편지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f1ea;
+    --ink: #3b3028;
+    --accent: #c96f53;
+    --paper: #fffaf0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    min-height: 100vh;
+  }
+  main { max-width: 480px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-family: "Nanum Pen Script", cursive; font-size: 40px; text-align: center; margin: 8px 0 4px; }
+  .sub { text-align: center; color: #8a7b6d; margin: 0 0 24px; font-size: 14px; }
+  label { display: block; font-size: 13px; color: #8a7b6d; margin: 14px 0 6px; }
+  input[type=text], textarea {
+    width: 100%; padding: 12px; font-size: 16px; font-family: inherit;
+    border: 1px solid #e0d6c8; border-radius: 10px; background: #fff; color: var(--ink);
+  }
+  textarea { min-height: 220px; resize: vertical; line-height: 1.6; }
+  input:focus, textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  .count { text-align: right; font-size: 12px; color: #a99b8c; margin-top: 4px; }
+  .colors { display: flex; gap: 10px; }
+  .colors input { display: none; }
+  .colors span {
+    display: block; width: 36px; height: 36px; border-radius: 50%;
+    border: 2px solid #e0d6c8; cursor: pointer;
+  }
+  .colors input:checked + span { border-color: var(--accent); box-shadow: 0 0 0 2px #fff inset; }
+  button, .btn {
+    display: block; width: 100%; margin-top: 20px; padding: 14px;
+    font-size: 16px; font-weight: 600; font-family: inherit; text-align: center; text-decoration: none;
+    color: #fff; background: var(--accent); border: 0; border-radius: 12px; cursor: pointer;
+  }
+  button:disabled { opacity: .5; cursor: default; }
+  .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .error { color: #b3261e; font-size: 14px; margin-top: 12px; text-align: center; }
+  [hidden] { display: none !important; }
+
+  .letter {
+    background: var(--paper); border-radius: 6px; padding: 28px 22px;
+    box-shadow: 0 6px 24px rgba(59, 48, 40, .12);
+    background-image: repeating-linear-gradient(transparent, transparent 35px, rgba(0,0,0,.06) 36px);
+    background-attachment: local;
+  }
+  .letter .to, .letter .from { font-family: "Nanum Pen Script", cursive; font-size: 30px; }
+  .letter .body {
+    font-family: "Nanum Pen Script", cursive; font-size: 28px; line-height: 36px;
+    white-space: pre-wrap; word-break: break-word; margin: 16px 0;
+  }
+  .letter .from { text-align: right; }
+  .letter .date { text-align: right; font-size: 12px; color: #a99b8c; margin-top: 4px; }
+
+  .share { text-align: center; }
+  #qr { display: inline-block; padding: 12px; background: #fff; border-radius: 12px; margin: 16px 0 8px; }
+  .link {
+    word-break: break-all; font-size: 13px; background: #fff; padding: 10px;
+    border-radius: 8px; border: 1px solid #e0d6c8; color: #6b5d50;
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- 쓰기 화면 -->
+  <section id="write-view" hidden>
+    <h1>마음을 담은 편지</h1>
+    <p class="sub">편지를 쓰고, QR코드로 전해 보세요</p>
+    <form id="form">
+      <label for="to">받는 사람</label>
+      <input type="text" id="to" maxlength="50" placeholder="누구에게 쓰나요?" required>
+
+      <label for="body">내용</label>
+      <textarea id="body" maxlength="3000" placeholder="전하고 싶은 마음을 적어 보세요" required></textarea>
+      <div class="count"><span id="cnt">0</span> / 3000</div>
+
+      <label for="from">보내는 사람</label>
+      <input type="text" id="from" maxlength="50" placeholder="이름 또는 별명" required>
+
+      <label>편지지 색</label>
+      <div class="colors">
+        <label><input type="radio" name="color" value="#fffaf0" checked><span style="background:#fffaf0"></span></label>
+        <label><input type="radio" name="color" value="#ffe9e6"><span style="background:#ffe9e6"></span></label>
+        <label><input type="radio" name="color" value="#e6f4ea"><span style="background:#e6f4ea"></span></label>
+        <label><input type="radio" name="color" value="#e6eefb"><span style="background:#e6eefb"></span></label>
+      </div>
+
+      <button type="submit" id="submit">편지 보내기</button>
+      <div class="error" id="error" hidden></div>
+    </form>
+  </section>
+
+  <!-- 완료 화면 -->
+  <section id="done-view" class="share" hidden>
+    <h1>편지를 저장했어요 💌</h1>
+    <p class="sub">아래 QR코드나 링크로 받는 사람이 편지를 열어볼 수 있어요</p>
+    <div id="qr"></div>
+    <div class="link" id="link"></div>
+    <button type="button" id="copy">링크 복사</button>
+    <a class="btn ghost" id="preview" href="#">내 편지 미리보기</a>
+    <a class="btn ghost" id="again" href="#">새 편지 쓰기</a>
+  </section>
+
+  <!-- 읽기 화면 -->
+  <section id="read-view" hidden>
+    <div class="letter" id="letter">
+      <div class="to" id="r-to"></div>
+      <div class="body" id="r-body"></div>
+      <div class="from" id="r-from"></div>
+      <div class="date" id="r-date"></div>
+    </div>
+    <div class="error" id="read-error" hidden></div>
+    <a class="btn" id="write-new" href="#">나도 편지 쓰기</a>
+  </section>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import {
+    getFirestore, collection, addDoc, doc, getDoc, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  // ▼▼▼ Firebase 콘솔 > 프로젝트 설정 > 내 앱 에서 복사한 값으로 교체하세요 ▼▼▼
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyB20cdMO1Eh0BOBfLK6U2svx1mThWqrwxU",
+    authDomain: "random-chat-82a73.firebaseapp.com",
+    projectId: "random-chat-82a73",
+    storageBucket: "random-chat-82a73.firebasestorage.app",
+    messagingSenderId: "493761186007",
+    appId: "1:493761186007:web:3218b59930d55bd457c892",
+    measurementId: "G-XDDZ2SM0VL"
+  };
+
+  // ▲▲▲ ---------------------------------------------------------- ▲▲▲
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const $ = (id) => document.getElementById(id);
+  const baseUrl = location.origin + location.pathname;
+  const letterId = new URLSearchParams(location.search).get("id");
+
+  $("again").href = baseUrl;
+  $("write-new").href = baseUrl;
+
+  function show(view) {
+    ["write-view", "done-view", "read-view"].forEach((v) => ($(v).hidden = v !== view));
+  }
+
+  // ---------- 읽기 ----------
+  async function loadLetter(id) {
+    show("read-view");
+    try {
+      const snap = await getDoc(doc(db, "letters", id));
+      if (!snap.exists()) throw new Error("not-found");
+      const d = snap.data();
+      $("letter").style.backgroundColor = d.color || "#fffaf0";
+      $("r-to").textContent = d.to + "에게";
+      $("r-body").textContent = d.body;
+      $("r-from").textContent = "- " + d.from + " -";
+      if (d.createdAt && d.createdAt.toDate) {
+        $("r-date").textContent = d.createdAt.toDate().toLocaleDateString("ko-KR", {
+          year: "numeric", month: "long", day: "numeric"
+        });
+      }
+    } catch (e) {
+      $("letter").hidden = true;
+      $("read-error").hidden = false;
+      $("read-error").textContent = "편지를 찾을 수 없어요. 링크를 다시 확인해 주세요.";
+    }
+  }
+
+  // ---------- 쓰기 ----------
+  function showDone(id) {
+    const url = baseUrl + "?id=" + id;
+    show("done-view");
+    $("qr").innerHTML = "";
+    new QRCode($("qr"), { text: url, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
+    $("link").textContent = url;
+    $("preview").href = url;
+    $("copy").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(url);
+        $("copy").textContent = "복사했어요!";
+      } catch {
+        $("copy").textContent = "길게 눌러 직접 복사해 주세요";
+      }
+      setTimeout(() => ($("copy").textContent = "링크 복사"), 2000);
+    };
+  }
+
+  $("body").addEventListener("input", () => ($("cnt").textContent = $("body").value.length));
+
+  $("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("error").hidden = true;
+    $("submit").disabled = true;
+    $("submit").textContent = "저장 중...";
+    try {
+      const ref = await addDoc(collection(db, "letters"), {
+        to: $("to").value.trim(),
+        from: $("from").value.trim(),
+        body: $("body").value.trim(),
+        color: document.querySelector("input[name=color]:checked").value,
+        createdAt: serverTimestamp()
+      });
+      showDone(ref.id);
+    } catch (err) {
+      console.error(err);
+      $("error").hidden = false;
+      $("error").textContent = "저장하지 못했어요. 잠시 후 다시 시도해 주세요.";
+    } finally {
+      $("submit").disabled = false;
+      $("submit").textContent = "편지 보내기";
+    }
+  });
+
+  // ---------- 시작 ----------
+  if (letterId) loadLetter(letterId);
+  else show("write-view");
+</script>
+</body>
+</html>
