@@ -23,7 +23,7 @@
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
     min-height: 100vh;
   }
-  button { font-family: inherit; cursor: pointer; }
+  button, a.btn { font-family: inherit; cursor: pointer; text-decoration: none; }
 
   /* ---------- 상단 ---------- */
   .top {
@@ -31,6 +31,7 @@
     display: flex; align-items: center; justify-content: space-between;
   }
   .top h1 { font-family: "Nanum Pen Script", cursive; font-size: 38px; margin: 0; font-weight: 400; }
+  .top-btns { display: flex; gap: 8px; }
   .icon-btn {
     width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line);
     background: #fff; color: var(--ink); display: grid; place-items: center;
@@ -57,9 +58,8 @@
     content: ""; display: block; width: 1px; height: var(--len, 14px);
     background: #6b5d50; margin: 0 auto;
   }
-  .hang svg { display: block; width: 38px; height: auto; filter: drop-shadow(0 2px 2px rgba(0,0,0,.2)); }
+  .hang svg { display: block; width: 38px; height: auto; filter: drop-shadow(0 2px 2px rgba(0,0,0,.2)); transition: transform .15s; }
   .hang:hover svg, .hang:focus-visible svg { transform: scale(1.15); }
-  .hang svg { transition: transform .15s; }
   @keyframes sway {
     from { transform: translateX(-50%) rotate(-4deg); }
     to   { transform: translateX(-50%) rotate(4deg); }
@@ -72,6 +72,7 @@
   .btn {
     flex: 1; padding: 14px; font-size: 16px; font-weight: 600;
     color: #fff; background: var(--accent); border: 0; border-radius: 12px; text-align: center;
+    display: inline-block;
   }
   .btn.ghost { background: #fff; color: var(--accent); border: 1px solid var(--accent); }
   .btn:disabled { opacity: .5; cursor: default; }
@@ -90,6 +91,20 @@
   }
   .letter .from { text-align: right; }
   .letter .date { text-align: right; font-size: 12px; color: #a99b8c; margin-top: 4px; }
+
+  /* ---------- QR 모달 내용 ---------- */
+  .qr-box { text-align: center; padding: 8px 0 4px; }
+  .qr-desc { font-size: 14px; color: var(--muted); margin: 4px 0 16px; }
+  .qr-img-wrap {
+    display: inline-block; padding: 14px; background: #fff;
+    border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(59, 48, 40, .06);
+  }
+  .qr-img-wrap img { display: block; width: 190px; height: 190px; }
+  .qr-url {
+    font-size: 12px; color: #a99b8c; word-break: break-all;
+    margin: 12px 0 16px;
+  }
 
   /* ---------- 모달 ---------- */
   .modal {
@@ -166,11 +181,19 @@
 
 <header class="top">
   <h1>편지 나무</h1>
-  <button class="icon-btn" id="menu" aria-label="전체 편지 목록 열기">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-    </svg>
-  </button>
+  <div class="top-btns">
+    <!-- 랜덤 채팅 QR 코드 버튼 -->
+    <button class="icon-btn" id="open-chat" aria-label="랜덤 채팅 QR 코드 열기" title="랜덤 채팅">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <button class="icon-btn" id="menu" aria-label="전체 편지 목록 열기">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
 </header>
 
 <main>
@@ -253,6 +276,23 @@
         <div class="error" id="error" hidden></div>
       </form>
     </div>
+
+    <!-- 랜덤 채팅 QR 코드 화면 -->
+    <div id="chat-body" class="qr-box" hidden>
+      <h2>랜덤 채팅</h2>
+      <p class="qr-desc">QR 코드를 스캔하거나 아래 버튼을 눌러 이동하세요</p>
+      <div class="qr-img-wrap">
+        <img
+          src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fyein-1202.github.io%2FRandom-chatting%2F"
+          alt="랜덤 채팅 QR 코드"
+        >
+      </div>
+      <div class="qr-url">https://yein-1202.github.io/Random-chatting/</div>
+      <div class="actions">
+        <button type="button" class="btn ghost" id="copy-chat">링크 복사</button>
+        <a class="btn" href="https://yein-1202.github.io/Random-chatting/" target="_blank" rel="noopener noreferrer">바로 이동하기</a>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -281,6 +321,7 @@
 
   const $ = (id) => document.getElementById(id);
 
+  const CHAT_URL = "https://yein-1202.github.io/Random-chatting/";
   const TREE_COUNT = 15;   // 나무에 걸리는 편지 수
   const FIRST_LOAD = 50;   // 처음 불러오는 최신 편지 수 (여기서 무작위로 고름)
   const LOAD_MORE = 30;    // 목록 '더 보기' 한 번에 불러오는 수
@@ -417,6 +458,7 @@
   function showModal(which) {
     $("read-body").hidden = which !== "read";
     $("write-body").hidden = which !== "write";
+    $("chat-body").hidden = which !== "chat";
     $("modal").hidden = false;
   }
   function closeModal() { $("modal").hidden = true; }
@@ -465,6 +507,16 @@
   }
 
   // ---------- 이벤트 ----------
+  $("open-chat").addEventListener("click", () => showModal("chat"));
+  $("copy-chat").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(CHAT_URL);
+      toast("링크를 복사했어요!");
+    } catch {
+      toast("링크 복사에 실패했어요");
+    }
+  });
+
   $("menu").addEventListener("click", openDrawer);
   $("drawer-close").addEventListener("click", closeDrawer);
   $("backdrop").addEventListener("click", closeDrawer);
