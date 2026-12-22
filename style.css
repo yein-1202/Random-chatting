@@ -230,3 +230,359 @@ button, a.btn {
   content: "";
   display: block;
   width: 1.5px;
+  height: var(--len, 10px);
+  background: linear-gradient(180deg, #f5dfab, #b88c38);
+  margin: 0 auto;
+}
+
+.hang svg {
+  display: block;
+  width: 34px;
+  height: auto;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+  animation: cardSparkle 1.35s ease-out var(--sd, 0s) both;
+  transition: transform .18s ease, filter .18s ease;
+}
+
+.hang:hover svg, .hang:focus-visible svg {
+  transform: scale(1.16) translateY(2px);
+  filter: drop-shadow(0 6px 14px rgba(232, 195, 115, 0.65));
+}
+
+@keyframes sway {
+  from { transform: translateX(-50%) rotate(-4.5deg); }
+  to   { transform: translateX(-50%) rotate(4.5deg); }
+}
+
+@keyframes cardSparkle {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+    filter: drop-shadow(0 0 0 rgba(245, 223, 171, 0)) brightness(1.6);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.16);
+    filter: drop-shadow(0 0 16px rgba(245, 223, 171, 0.95)) brightness(1.35);
+  }
+  75% {
+    transform: scale(0.97);
+    filter: drop-shadow(0 0 8px rgba(232, 195, 115, 0.55)) brightness(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55)) brightness(1);
+  }
+}
+
+@media (min-width: 768px) {
+  .hang svg { width: 42px; }
+}
+
+@media (max-width: 480px) {
+  .hang svg { width: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hang, .hang svg, .flake { animation: none; }
+}
+
+/* ---------- 소원 카드 종이 ---------- */
+.wish-card {
+  position: relative;
+  background: linear-gradient(180deg, rgba(255,252,244,0.28), rgba(255,252,244,0)), var(--card-bg, #fdf8ee);
+  color: var(--ink);
+  border-radius: 20px;
+  padding: 28px 22px 22px;
+  border: 1.5px dashed rgba(184, 140, 56, 0.5);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+}
+
+.wish-tag-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold-deep);
+  letter-spacing: 0.14em;
+  margin-bottom: 10px;
+}
+
+.wish-card .to, .wish-card .from {
+  font-family: "Gaegu", cursive;
+  font-size: 28px;
+  font-weight: 700;
+  color: #2d2418;
+}
+
+.wish-card .body {
+  font-family: "Gaegu", cursive;
+  font-size: 27px;
+  line-height: 1.48;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 14px 0 18px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(184, 140, 56, 0.18);
+  color: #241f18;
+}
+
+.wish-card .from { text-align: right; }
+.wish-card .date { text-align: right; font-size: 12px; color: #8c7a5b; margin-top: 6px; }
+
+/* ---------- QR 모달 내용 ---------- */
+.qr-box { text-align: center; padding: 6px 0 4px; color: var(--ink); }
+.qr-desc { font-size: 14px; color: #6b5d47; margin: 4px 0 16px; }
+
+.qr-img-wrap {
+  display: inline-block;
+  padding: 14px;
+  background: #fff;
+  border: 1px solid var(--line-light);
+  border-radius: 20px;
+  box-shadow: 0 6px 18px rgba(36, 31, 24, 0.08);
+}
+
+.qr-img-wrap img { display: block; width: 190px; height: 190px; }
+
+.qr-url {
+  font-size: 12px;
+  color: #8c7a5b;
+  word-break: break-all;
+  margin: 12px 0 16px;
+}
+
+.qr-box .btn.ghost {
+  background: #fff;
+  color: #8a6620;
+  border: 1px solid #d4a64a;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.qr-box .btn.ghost:hover:not(:disabled) { background: #fbf4e2; }
+
+/* ---------- 모달 ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 7, 5, 0.74);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 30;
+}
+
+.sheet {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  max-height: 90vh;
+  overflow: auto;
+  background: #fdf8ee;
+  color: var(--ink);
+  border-radius: 24px;
+  padding: 22px 18px;
+  border: 1px solid rgba(232, 195, 115, 0.5);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+}
+
+.close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(36, 31, 24, 0.08);
+  font-size: 18px;
+  color: #6b5d47;
+  z-index: 2;
+  transition: background .15s;
+}
+
+.close:hover { background: rgba(36, 31, 24, 0.16); }
+
+.sheet h2 {
+  font-family: "Gaegu", cursive;
+  font-size: 34px;
+  font-weight: 700;
+  margin: 0 0 4px;
+  text-align: center;
+  color: #241f18;
+}
+
+label.f {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: #6b5d47;
+  margin: 12px 0 6px;
+}
+
+input[type=text], textarea {
+  width: 100%;
+  padding: 12px;
+  font-size: 15px;
+  font-family: inherit;
+  border: 1px solid var(--line-light);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+}
+
+textarea { min-height: 160px; resize: vertical; line-height: 1.6; }
+input:focus, textarea:focus { outline: 2px solid var(--gold-deep); border-color: transparent; }
+
+.count { text-align: right; font-size: 12px; color: #9c8c70; margin-top: 4px; }
+
+.colors { display: flex; gap: 12px; align-items: center; }
+.colors label { margin: 0; }
+.colors input { display: none; }
+
+.colors span {
+  display: block;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid #dfd0b4;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  transition: transform .15s;
+}
+
+.colors span:hover { transform: scale(1.07); }
+
+.colors input:checked + span {
+  border-color: var(--gold-deep);
+  box-shadow: 0 0 0 3px #fdf8ee inset, 0 0 0 2px var(--gold-deep);
+}
+
+.shapes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.shapes label { margin: 0; }
+.shapes input { display: none; }
+
+.shapes .shape-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line-light);
+  background: #fff;
+  color: #4a3e2c;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .15s, border-color .15s, background .15s;
+}
+
+.shapes .shape-item:hover { transform: translateY(-1px); border-color: var(--gold); }
+
+.shapes input:checked + .shape-item {
+  border-color: var(--gold-deep);
+  background: #fbf2db;
+  color: #241f18;
+  box-shadow: 0 0 0 1px var(--gold-deep);
+}
+
+.error { color: #b3261e; font-size: 14px; margin-top: 12px; text-align: center; }
+.submit { width: 100%; margin-top: 18px; flex: none; }
+
+/* ---------- 서랍(전체 소원 목록) ---------- */
+.backdrop { position: fixed; inset: 0; background: rgba(6, 5, 4, 0.6); z-index: 20; }
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(380px, 88vw);
+  background: var(--surface);
+  color: var(--ink-light);
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform .25s ease, visibility .25s;
+  box-shadow: -8px 0 28px rgba(0, 0, 0, 0.55);
+  border-left: 1px solid var(--line);
+}
+
+.drawer.open { transform: none; visibility: visible; }
+
+.drawer header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 14px 12px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.drawer header h2 { margin: 0; font-size: 17px; font-weight: 700; color: var(--gold-soft); }
+.drawer .x { position: static; background: rgba(232, 195, 115, 0.12); color: var(--gold-soft); }
+.drawer .x:hover { background: rgba(232, 195, 115, 0.22); }
+
+#list { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; }
+
+.row {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 13px 18px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid rgba(232, 195, 115, 0.12);
+  color: inherit;
+  transition: background .15s;
+}
+
+.row:hover { background: rgba(232, 195, 115, 0.1); }
+
+.row .l1 {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gold-soft);
+}
+
+.row .l1 small { color: #b5a486; font-weight: 400; white-space: nowrap; }
+
+.row .l2 {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #dcd0b8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty { padding: 28px 18px; color: #b5a486; font-size: 14px; text-align: center; }
+#more { margin: 12px 16px; flex: none; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 86px;
+  transform: translateX(-50%);
+  background: var(--gold-soft);
+  color: #1a150d;
+  font-weight: 700;
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  z-index: 40;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
