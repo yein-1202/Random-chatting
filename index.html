@@ -268,11 +268,11 @@
   /* ---------- 소원 카드 종이 ---------- */
   .wish-card {
     position: relative;
-    background: linear-gradient(180deg, rgba(255,252,244,0.6), rgba(255,252,244,0)), var(--card-bg, #fdf8ee);
+    background: linear-gradient(180deg, rgba(255,252,244,0.28), rgba(255,252,244,0)), var(--card-bg, #fdf8ee);
     color: var(--ink);
     border-radius: 20px;
     padding: 28px 22px 22px;
-    border: 1.5px dashed rgba(184, 140, 56, 0.45);
+    border: 1.5px dashed rgba(184, 140, 56, 0.5);
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
   }
   .wish-tag-top {
@@ -492,10 +492,10 @@
 
         <label class="f">소원 카드 색상</label>
         <div class="colors">
-          <label><input type="radio" name="color" value="#fdf8ee" checked><span style="background:#fdf8ee"></span></label>
-          <label><input type="radio" name="color" value="#f5e7c4"><span style="background:#f5e7c4"></span></label>
-          <label><input type="radio" name="color" value="#e9e4da"><span style="background:#e9e4da"></span></label>
-          <label><input type="radio" name="color" value="#26221b"><span style="background:#26221b"></span></label>
+          <label><input type="radio" name="color" value="#fdf8ee" checked><span style="background:#fdf8ee" title="크림 화이트"></span></label>
+          <label><input type="radio" name="color" value="#f5e7c4"><span style="background:#f5e7c4" title="웜 골드"></span></label>
+          <label><input type="radio" name="color" value="#8e2a2d"><span style="background:#8e2a2d" title="크리스마스 레드"></span></label>
+          <label><input type="radio" name="color" value="#1e3d32"><span style="background:#1e3d32" title="포레스트 그린"></span></label>
         </div>
 
         <button type="submit" class="btn submit" id="submit">트리에 소원 걸기</button>
@@ -560,6 +560,12 @@
     { x: 38, y: 50 }, { x: 46, y: 49 }, { x: 54, y: 49 }, { x: 62, y: 50 },
     { x: 36, y: 57 }, { x: 45, y: 56 }, { x: 50, y: 58 }, { x: 55, y: 56 }, { x: 64, y: 57 }
   ];
+
+  // 어두운 배경색 여부 판별
+  function isDarkCard(color) {
+    const c = (color || "").toLowerCase();
+    return c === "#26221b" || c === "#8e2a2d" || c === "#1e3d32";
+  }
 
   let letters = [];
   let lastDoc = null;
@@ -677,10 +683,10 @@
     };
   }
 
-  // ---------- 소원 카드 오너먼트 SVG (블랙 & 골드) ----------
+  // ---------- 소원 카드 오너먼트 SVG ----------
   function wishOrnamentSvg(color) {
-    const isDark = color.toLowerCase() === "#26221b";
-    const lineCol = isDark ? "#e8c373" : "#9c7a3c";
+    const isDark = isDarkCard(color);
+    const lineCol = isDark ? "#f5dfab" : "#9c7a3c";
     return (
       '<svg viewBox="0 0 42 46" aria-hidden="true">' +
       '<circle cx="21" cy="6" r="4" fill="none" stroke="#e8c373" stroke-width="2"/>' +
@@ -774,13 +780,14 @@
     const col = safeColor(it.color);
     const paper = $("r-paper");
     paper.style.setProperty("--card-bg", col);
-    const isDark = col.toLowerCase() === "#26221b";
+    const isDark = isDarkCard(col);
     paper.style.color = isDark ? "#f9f1df" : "#241f18";
+    paper.querySelector(".wish-tag-top").style.color = isDark ? "#f5dfab" : "#b88c38";
     $("r-to").style.color = isDark ? "#f5dfab" : "#2d2418";
     $("r-from").style.color = isDark ? "#f5dfab" : "#2d2418";
-    $("r-body").style.background = isDark ? "rgba(255, 248, 231, 0.08)" : "rgba(255, 255, 255, 0.72)";
+    $("r-body").style.background = isDark ? "rgba(255, 248, 231, 0.12)" : "rgba(255, 255, 255, 0.72)";
     $("r-body").style.color = isDark ? "#f9f1df" : "#241f18";
-    $("r-date").style.color = isDark ? "#cbb995" : "#8c7a5b";
+    $("r-date").style.color = isDark ? "#e6d8bd" : "#8c7a5b";
 
     $("r-to").textContent = it.to + "의 소원";
     $("r-body").textContent = it.body;
