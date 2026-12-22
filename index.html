@@ -199,7 +199,7 @@
   .btn.ghost:hover:not(:disabled) { background: rgba(232, 195, 115, 0.16); }
   .btn:disabled { opacity: .5; cursor: default; }
 
-  /* ---------- 매달린 소원 오너먼트 ---------- */
+  /* ---------- 매달린 소원 오너먼트 & 등장 반짝임 ---------- */
   .hang {
     position: fixed;
     padding: 2px 6px 6px;
@@ -223,15 +223,37 @@
     width: 34px;
     height: auto;
     filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+    animation: cardSparkle 1.35s ease-out var(--sd, 0s) both;
     transition: transform .18s ease, filter .18s ease;
   }
   .hang:hover svg, .hang:focus-visible svg {
     transform: scale(1.16) translateY(2px);
-    filter: drop-shadow(0 6px 14px rgba(232, 195, 115, 0.55));
+    filter: drop-shadow(0 6px 14px rgba(232, 195, 115, 0.65));
   }
   @keyframes sway {
     from { transform: translateX(-50%) rotate(-4.5deg); }
     to   { transform: translateX(-50%) rotate(4.5deg); }
+  }
+  @keyframes cardSparkle {
+    0% {
+      opacity: 0;
+      transform: scale(0.75);
+      filter: drop-shadow(0 0 0 rgba(245, 223, 171, 0)) brightness(1.6);
+    }
+    45% {
+      opacity: 1;
+      transform: scale(1.16);
+      filter: drop-shadow(0 0 16px rgba(245, 223, 171, 0.95)) brightness(1.35);
+    }
+    75% {
+      transform: scale(0.97);
+      filter: drop-shadow(0 0 8px rgba(232, 195, 115, 0.55)) brightness(1.1);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55)) brightness(1);
+    }
   }
   @media (min-width: 768px) {
     .hang svg { width: 42px; }
@@ -240,7 +262,7 @@
     .hang svg { width: 28px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .hang, .flake { animation: none; }
+    .hang, .hang svg, .flake { animation: none; }
   }
 
   /* ---------- 소원 카드 종이 ---------- */
@@ -542,6 +564,60 @@
   let letters = [];
   let lastDoc = null;
   let hasMore = false;
+  let audioCtx = null;
+
+  // ---------- 소원 걸릴 때 반짝 차임 효과음 ----------
+  function playSparkleSound() {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+
+      const now = audioCtx.currentTime;
+      // 부드럽게 올라가는 골드 차임 음계 (C6, E6, G6, B6)
+      const notes = [1046.5, 1318.51, 1567.98, 1975.53];
+
+      notes.forEach((freq, idx) => {
+        const start = now + idx * 0.085;
+        const duration = 0.55;
+
+        const osc = audioCtx.createOscillator();
+        const overtone = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const overtoneGain = audioCtx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, start);
+
+        // 은은한 배음으로 반짝이는 느낌 추가
+        overtone.type = "triangle";
+        overtone.frequency.setValueAtTime(freq * 2, start);
+
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.11, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+        overtoneGain.gain.setValueAtTime(0.0001, start);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.03, start + 0.015);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.0001, start + duration * 0.65);
+
+        osc.connect(gain);
+        overtone.connect(overtoneGain);
+        gain.connect(audioCtx.destination);
+        overtoneGain.connect(audioCtx.destination);
+
+        osc.start(start);
+        overtone.start(start);
+        osc.stop(start + duration + 0.02);
+        overtone.stop(start + duration + 0.02);
+      });
+    } catch {
+      // 오디오 재생 제한 환경에서도 조용히 무시
+    }
+  }
 
   // ---------- 눈발 생성 ----------
   function initSnow() {
@@ -618,7 +694,7 @@
     );
   }
 
-  function makeHang(item, slot) {
+  function makeHang(item, slot, index) {
     const b = document.createElement("button");
     b.className = "hang";
     b.style.left = slot.x + "%";
@@ -626,6 +702,7 @@
     b.style.setProperty("--d", (Math.random() * 2).toFixed(2) + "s");
     b.style.setProperty("--t", (3 + Math.random() * 2).toFixed(2) + "s");
     b.style.setProperty("--len", Math.round(8 + Math.random() * 10) + "px");
+    b.style.setProperty("--sd", (index * 0.06).toFixed(2) + "s");
     b.setAttribute("aria-label", item.from + "님의 " + item.to + " 소원 카드 열기");
     b.innerHTML = wishOrnamentSvg(safeColor(item.color));
     b.addEventListener("click", () => openLetter(item));
@@ -636,7 +713,7 @@
     const rest = shuffle(letters.filter((l) => l !== mustInclude));
     const picked = (mustInclude ? [mustInclude] : []).concat(rest).slice(0, TREE_COUNT);
     const slots = shuffle(SLOTS.slice());
-    $("layer").replaceChildren(...picked.map((it, i) => makeHang(it, slots[i])));
+    $("layer").replaceChildren(...picked.map((it, i) => makeHang(it, slots[i], i)));
     $("hint").textContent = picked.length
       ? "트리에 매달린 소원 카드를 눌러 보세요"
       : "아직 걸린 소원이 없어요. 첫 소원을 걸어 보세요";
@@ -791,6 +868,7 @@
       closeModal();
       renderTree(item);
       renderList();
+      playSparkleSound();
       toast("트리에 소원을 걸었어요");
     } catch (err) {
       console.error(err);
