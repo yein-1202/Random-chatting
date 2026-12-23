@@ -788,6 +788,7 @@
     $("admin-badge").hidden = !on;
     $("open-admin").classList.toggle("active", on);
     $("open-admin").title = on ? "관리자 모드 해제" : "관리자 모드";
+    $("write").hidden = on; // <-- 이 줄 추가
     renderTree();
     renderList();
     toast(on ? "관리자 모드가 켜졌어요" : "관리자 모드가 해제됐어요");
