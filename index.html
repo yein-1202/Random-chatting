@@ -79,6 +79,41 @@
     overflow: hidden;
   }
 
+  /* ---------- 관리자 전용 새 소원 흘러가는 텍스트 레이어 ---------- */
+  #ticker-layer {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 15;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .wish-ticker {
+    position: fixed;
+    left: 0;
+    white-space: nowrap;
+    font-family: "Gaegu", cursive;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--gold-soft);
+    background: rgba(16, 14, 10, 0.68);
+    border: 1px solid rgba(232, 195, 115, 0.55);
+    padding: 6px 18px;
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
+    transform: translateX(-110%);
+    animation: tickerPass var(--td, 9s) linear forwards;
+  }
+  @keyframes tickerPass {
+    0%   { transform: translateX(-105%); opacity: 0; }
+    6%   { opacity: 1; }
+    92%  { opacity: 1; }
+    100% { transform: translateX(105vw); opacity: 0; }
+  }
+
   .flake {
     position: absolute;
     top: -12px;
@@ -88,20 +123,10 @@
     animation: fall var(--fd, 8s) linear var(--fdelay, 0s) infinite;
   }
   @keyframes fall {
-    0% {
-      transform: translate3d(0, -10px, 0);
-      opacity: 0;
-    }
-    12% {
-      opacity: var(--fo, 0.85);
-    }
-    88% {
-      opacity: var(--fo, 0.85);
-    }
-    100% {
-      transform: translate3d(var(--fx, 24px), 104vh, 0);
-      opacity: 0;
-    }
+    0% { transform: translate3d(0, -10px, 0); opacity: 0; }
+    12% { opacity: var(--fo, 0.85); }
+    88% { opacity: var(--fo, 0.85); }
+    100% { transform: translate3d(var(--fx, 24px), 104vh, 0); opacity: 0; }
   }
 
   /* ---------- 상단 & 하단 플로팅 UI ---------- */
@@ -115,7 +140,7 @@
     align-items: center;
     justify-content: space-between;
   }
-  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .top h1 {
     font-family: "Gaegu", cursive;
     font-size: 38px;
@@ -136,6 +161,11 @@
     border: 1px solid var(--line);
     backdrop-filter: blur(6px);
   }
+  .badge.admin {
+    background: rgba(142, 42, 45, 0.88);
+    color: #fff3d6;
+    border-color: rgba(245, 223, 171, 0.65);
+  }
   .top-btns { display: flex; gap: 8px; }
   .icon-btn {
     width: 44px;
@@ -153,6 +183,11 @@
     background: rgba(232, 195, 115, 0.16);
     border-color: var(--gold);
     transform: translateY(-1px);
+  }
+  .icon-btn.active {
+    background: rgba(142, 42, 45, 0.82);
+    border-color: #f5dfab;
+    color: #fff;
   }
 
   .hud-bottom {
@@ -197,6 +232,11 @@
     backdrop-filter: blur(8px);
   }
   .btn.ghost:hover:not(:disabled) { background: rgba(232, 195, 115, 0.16); }
+  .btn.danger {
+    background: #8e2a2d;
+    color: #fff3d6;
+    box-shadow: 0 4px 14px rgba(142, 42, 45, 0.35);
+  }
   .btn:disabled { opacity: .5; cursor: default; }
 
   /* ---------- 매달린 소원 오너먼트 & 등장 반짝임 ---------- */
@@ -255,14 +295,10 @@
       filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55)) brightness(1);
     }
   }
-  @media (min-width: 768px) {
-    .hang svg { width: 42px; }
-  }
-  @media (max-width: 480px) {
-    .hang svg { width: 28px; }
-  }
+  @media (min-width: 768px) { .hang svg { width: 42px; } }
+  @media (max-width: 480px) { .hang svg { width: 28px; } }
   @media (prefers-reduced-motion: reduce) {
-    .hang, .hang svg, .flake { animation: none; }
+    .hang, .hang svg, .flake, .wish-ticker { animation: none; }
   }
 
   /* ---------- 소원 카드 종이 ---------- */
@@ -276,7 +312,7 @@
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
   }
   .wish-tag-top {
-    display: flex; align-items: center; justify-content: center;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
     font-size: 11px; font-weight: 700; color: var(--gold-deep);
     letter-spacing: 0.14em; margin-bottom: 10px;
   }
@@ -295,6 +331,17 @@
   }
   .wish-card .from { text-align: right; }
   .wish-card .date { text-align: right; font-size: 12px; color: #8c7a5b; margin-top: 6px; }
+
+  .admin-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .admin-actions .btn {
+    padding: 10px 10px;
+    font-size: 13.5px;
+    border-radius: 12px;
+  }
 
   /* ---------- QR 모달 내용 ---------- */
   .qr-box { text-align: center; padding: 6px 0 4px; color: var(--ink); }
@@ -340,7 +387,7 @@
     margin: 0 0 4px; text-align: center; color: #241f18;
   }
   label.f { display: block; font-size: 13px; font-weight: 500; color: #6b5d47; margin: 12px 0 6px; }
-  input[type=text], textarea {
+  input[type=text], input[type=password], textarea {
     width: 100%; padding: 12px; font-size: 15px; font-family: inherit;
     border: 1px solid var(--line-light); border-radius: 14px; background: #fff; color: var(--ink);
   }
@@ -409,11 +456,21 @@
     color: inherit; transition: background .15s;
   }
   .row:hover { background: rgba(232, 195, 115, 0.1); }
+  .row.is-hidden { opacity: 0.6; }
   .row .l1 { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 700; color: var(--gold-soft); }
   .row .l1 small { color: #b5a486; font-weight: 400; white-space: nowrap; }
   .row .l2 {
     margin-top: 4px; font-size: 13px; color: #dcd0b8;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .pill-hidden {
+    font-size: 10.5px;
+    background: #8e2a2d;
+    color: #fff3d6;
+    padding: 1px 6px;
+    border-radius: 999px;
+    margin-left: 6px;
+    vertical-align: middle;
   }
   .empty { padding: 28px 18px; color: #b5a486; font-size: 14px; text-align: center; }
   #more { margin: 12px 16px; flex: none; }
@@ -429,26 +486,28 @@
 </head>
 <body>
 
-<!-- 화면을 꽉 채우는 트리 이미지 -->
 <div class="tree-photo-wrap" aria-hidden="true">
   <img class="tree-photo" src="https://i.ibb.co/V4qWCRv/image.png" alt="">
 </div>
 <div class="tree-scrim" aria-hidden="true"></div>
 
-<!-- 매달린 소원 오너먼트 레이어 -->
 <div id="layer"></div>
-
-<!-- 내리는 눈 레이어 -->
 <div id="snow" aria-hidden="true"></div>
+<div id="ticker-layer" aria-hidden="true"></div>
 
-<!-- 상단 헤더 -->
 <header class="top">
   <div class="brand">
     <h1>소원 트리</h1>
     <span class="badge">2026 연말 축제</span>
+    <span class="badge admin" id="admin-badge" hidden>관리자 모드</span>
   </div>
   <div class="top-btns">
-    <!-- 소원 거는 곳 QR 코드 버튼 -->
+    <button class="icon-btn" id="open-admin" aria-label="관리자 모드" title="관리자 모드">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="4" y="11" width="16" height="10" rx="2" stroke="currentColor" stroke-width="2"/>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
     <button class="icon-btn" id="open-chat" aria-label="소원 거는 곳 QR 코드 열기" title="소원 거는 곳">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
@@ -462,7 +521,6 @@
   </div>
 </header>
 
-<!-- 하단 액션 바 -->
 <div class="hud-bottom">
   <p class="hint" id="hint">소원을 불러오는 중...</p>
   <div class="actions">
@@ -471,7 +529,6 @@
   </div>
 </div>
 
-<!-- 전체 소원 목록 서랍 -->
 <div class="backdrop" id="backdrop" hidden></div>
 <aside class="drawer" id="drawer" aria-label="전체 소원 목록">
   <header>
@@ -482,11 +539,11 @@
   <button class="btn ghost" id="more" hidden>더 보기</button>
 </aside>
 
-<!-- 모달 -->
 <div class="modal" id="modal" hidden>
   <div class="sheet">
     <button class="close" id="modal-close" aria-label="닫기">×</button>
 
+    <!-- 소원 읽기 -->
     <div id="read-body" hidden>
       <div class="wish-card" id="r-paper">
         <div class="wish-tag-top" id="r-tag">WISH ORNAMENT</div>
@@ -495,10 +552,16 @@
         <div class="from" id="r-from"></div>
         <div class="date" id="r-date"></div>
       </div>
+      <div class="admin-actions" id="admin-actions" hidden>
+        <button type="button" class="btn ghost" id="admin-edit">수정</button>
+        <button type="button" class="btn ghost" id="admin-hide">숨김</button>
+        <button type="button" class="btn danger" id="admin-delete">삭제</button>
+      </div>
     </div>
 
+    <!-- 소원 쓰기 / 수정 -->
     <div id="write-body" hidden>
-      <h2>소원 걸기</h2>
+      <h2 id="form-title">소원 걸기</h2>
       <form id="form">
         <label class="f" for="to">누구의 소원인가요 / 누구에게 빌까요?</label>
         <input type="text" id="to" maxlength="50" placeholder="예: 우리 가족, 나에게, 내년의 나에게" required>
@@ -573,7 +636,7 @@
       </form>
     </div>
 
-    <!-- 소원 거는 곳 QR 코드 화면 -->
+    <!-- QR 코드 화면 -->
     <div id="chat-body" class="qr-box" hidden>
       <h2>소원 거는 곳</h2>
       <p class="qr-desc">QR 코드를 스캔하거나 아래 버튼을 눌러 이동하세요</p>
@@ -589,6 +652,17 @@
         <a class="btn" href="https://yein-1202.github.io/Random-chatting/" target="_blank" rel="noopener noreferrer">바로 이동하기</a>
       </div>
     </div>
+
+    <!-- 관리자 로그인 -->
+    <div id="admin-body" hidden>
+      <h2>관리자 모드</h2>
+      <form id="admin-form">
+        <label class="f" for="admin-pw">비밀번호</label>
+        <input type="password" id="admin-pw" inputmode="numeric" placeholder="비밀번호 4자리" required>
+        <button type="submit" class="btn submit">확인</button>
+        <div class="error" id="admin-error" hidden></div>
+      </form>
+    </div>
   </div>
 </div>
 
@@ -597,10 +671,10 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
   import {
-    getFirestore, collection, addDoc, getDocs, query, orderBy, limit, startAfter, serverTimestamp
+    getFirestore, collection, addDoc, updateDoc, deleteDoc, doc,
+    getDocs, onSnapshot, query, orderBy, limit, startAfter, serverTimestamp
   } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-  // ▼▼▼ Firebase 설정 ▼▼▼
   const firebaseConfig = {
     apiKey: "AIzaSyB20cdMO1Eh0BOBfLK6U2svx1mThWqrwxU",
     authDomain: "random-chat-82a73.firebaseapp.com",
@@ -610,17 +684,17 @@
     appId: "1:493761186007:web:3218b59930d55bd457c892",
     measurementId: "G-XDDZ2SM0VL"
   };
-  // ▲▲▲ ▲▲▲
 
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
 
   const $ = (id) => document.getElementById(id);
 
+  const ADMIN_PW = "4029";
   const CHAT_URL = "https://yein-1202.github.io/Random-chatting/";
-  const TREE_COUNT = 15;   // 트리에 걸리는 소원 카드 수
-  const FIRST_LOAD = 50;   // 처음 불러오는 최신 소원 수 (여기서 무작위로 고름)
-  const LOAD_MORE = 30;    // 목록 '더 보기' 한 번에 불러오는 수
+  const TREE_COUNT = 15;
+  const FIRST_LOAD = 50;
+  const LOAD_MORE = 30;
 
   const SHAPE_LABELS = {
     ornament: "WISH ORNAMENT",
@@ -629,7 +703,6 @@
     clover: "FOUR-LEAF CLOVER"
   };
 
-  // 트리 몸통 안쪽에 소원 카드가 걸리도록 맞춘 위치 (x%, y%)
   const SLOTS = [
     { x: 50, y: 29 },
     { x: 45, y: 36 }, { x: 55, y: 36 },
@@ -637,6 +710,16 @@
     { x: 38, y: 50 }, { x: 46, y: 49 }, { x: 54, y: 49 }, { x: 62, y: 50 },
     { x: 36, y: 57 }, { x: 45, y: 56 }, { x: 50, y: 58 }, { x: 55, y: 56 }, { x: 64, y: 57 }
   ];
+
+  let letters = [];
+  let lastDoc = null;
+  let hasMore = false;
+  let audioCtx = null;
+
+  let isAdmin = false;
+  let currentItem = null;
+  let editingId = null;
+  let initialSnapshotDone = false;
 
   function isDarkCard(color) {
     const c = (color || "").toLowerCase();
@@ -647,94 +730,16 @@
     return ["ornament", "bell", "gingerbread", "clover"].includes(s) ? s : "ornament";
   }
 
-  let letters = [];
-  let lastDoc = null;
-  let hasMore = false;
-  let audioCtx = null;
-
-  // ---------- 소원 걸릴 때 반짝 차임 효과음 ----------
-  function playSparkleSound() {
-    try {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return;
-      if (!audioCtx) audioCtx = new AudioContextClass();
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
-
-      const now = audioCtx.currentTime;
-      const notes = [1046.5, 1318.51, 1567.98, 1975.53];
-
-      notes.forEach((freq, idx) => {
-        const start = now + idx * 0.085;
-        const duration = 0.55;
-
-        const osc = audioCtx.createOscillator();
-        const overtone = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        const overtoneGain = audioCtx.createGain();
-
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, start);
-
-        overtone.type = "triangle";
-        overtone.frequency.setValueAtTime(freq * 2, start);
-
-        gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.exponentialRampToValueAtTime(0.11, start + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-
-        overtoneGain.gain.setValueAtTime(0.0001, start);
-        overtoneGain.gain.exponentialRampToValueAtTime(0.03, start + 0.015);
-        overtoneGain.gain.exponentialRampToValueAtTime(0.0001, start + duration * 0.65);
-
-        osc.connect(gain);
-        overtone.connect(overtoneGain);
-        gain.connect(audioCtx.destination);
-        overtoneGain.connect(audioCtx.destination);
-
-        osc.start(start);
-        overtone.start(start);
-        osc.stop(start + duration + 0.02);
-        overtone.stop(start + duration + 0.02);
-      });
-    } catch {
-      // 오디오 재생 제한 환경에서도 조용히 무시
-    }
+  function safeColor(c) {
+    return /^#[0-9a-fA-F]{6}$/.test(c) ? c : "#fdf8ee";
   }
 
-  // ---------- 눈발 생성 ----------
-  function initSnow() {
-    const snow = $("snow");
-    const count = 42;
-    const frag = document.createDocumentFragment();
-    for (let i = 0; i < count; i++) {
-      const f = document.createElement("span");
-      f.className = "flake";
-      const size = (2.5 + Math.random() * 4.5).toFixed(1);
-      f.style.width = size + "px";
-      f.style.height = size + "px";
-      f.style.left = (Math.random() * 100).toFixed(2) + "%";
-      f.style.setProperty("--fd", (6.5 + Math.random() * 7.5).toFixed(1) + "s");
-      f.style.setProperty("--fdelay", (-Math.random() * 12).toFixed(1) + "s");
-      f.style.setProperty("--fx", (-28 + Math.random() * 56).toFixed(0) + "px");
-      f.style.setProperty("--fo", (0.45 + Math.random() * 0.5).toFixed(2));
-      frag.appendChild(f);
-    }
-    snow.replaceChildren(frag);
-  }
-
-  // ---------- 유틸 ----------
   function shuffle(arr) {
     for (let i = arr.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [arr[i], arr[j]] = [arr[j], arr[i]];
     }
     return arr;
-  }
-
-  function safeColor(c) {
-    return /^#[0-9a-fA-F]{6}$/.test(c) ? c : "#fdf8ee";
   }
 
   function fmtDate(d) {
@@ -758,11 +763,101 @@
       body: String(d.body || ""),
       color: d.color,
       shape: safeShape(d.shape),
+      hidden: Boolean(d.hidden),
       createdAt: d.createdAt && d.createdAt.toDate ? d.createdAt.toDate() : new Date()
     };
   }
 
-  // ---------- 소원 카드 모양별 SVG ----------
+  // ---------- 관리자 모드: 새 소원 텍스트 왼쪽 → 오른쪽 통과 ----------
+  function showWishTicker(item) {
+    if (!isAdmin) return;
+    const el = document.createElement("div");
+    el.className = "wish-ticker";
+    const topPct = (15 + Math.random() * 62).toFixed(1);
+    const dur = (7.5 + Math.random() * 3.5).toFixed(1);
+    el.style.top = topPct + "%";
+    el.style.setProperty("--td", dur + "s");
+    const shortBody = item.body.replace(/\s+/g, " ").slice(0, 60);
+    el.textContent = "✨ [" + item.from + "] " + shortBody + (item.body.length > 60 ? "…" : "");
+    el.addEventListener("animationend", () => el.remove());
+    $("ticker-layer").appendChild(el);
+  }
+
+  function setAdminMode(on) {
+    isAdmin = on;
+    $("admin-badge").hidden = !on;
+    $("open-admin").classList.toggle("active", on);
+    $("open-admin").title = on ? "관리자 모드 해제" : "관리자 모드";
+    renderTree();
+    renderList();
+    toast(on ? "관리자 모드가 켜졌어요" : "관리자 모드가 해제됐어요");
+  }
+
+  // ---------- 효과음 ----------
+  function playSparkleSound() {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const notes = [1046.5, 1318.51, 1567.98, 1975.53];
+      notes.forEach((freq, idx) => {
+        const start = now + idx * 0.085;
+        const duration = 0.55;
+        const osc = audioCtx.createOscillator();
+        const overtone = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const overtoneGain = audioCtx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, start);
+        overtone.type = "triangle";
+        overtone.frequency.setValueAtTime(freq * 2, start);
+
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.11, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+        overtoneGain.gain.setValueAtTime(0.0001, start);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.03, start + 0.015);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.0001, start + duration * 0.65);
+
+        osc.connect(gain);
+        overtone.connect(overtoneGain);
+        gain.connect(audioCtx.destination);
+        overtoneGain.connect(audioCtx.destination);
+        osc.start(start);
+        overtone.start(start);
+        osc.stop(start + duration + 0.02);
+        overtone.stop(start + duration + 0.02);
+      });
+    } catch {}
+  }
+
+  // ---------- 눈발 ----------
+  function initSnow() {
+    const snow = $("snow");
+    const count = 42;
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < count; i++) {
+      const f = document.createElement("span");
+      f.className = "flake";
+      const size = (2.5 + Math.random() * 4.5).toFixed(1);
+      f.style.width = size + "px";
+      f.style.height = size + "px";
+      f.style.left = (Math.random() * 100).toFixed(2) + "%";
+      f.style.setProperty("--fd", (6.5 + Math.random() * 7.5).toFixed(1) + "s");
+      f.style.setProperty("--fdelay", (-Math.random() * 12).toFixed(1) + "s");
+      f.style.setProperty("--fx", (-28 + Math.random() * 56).toFixed(0) + "px");
+      f.style.setProperty("--fo", (0.45 + Math.random() * 0.5).toFixed(2));
+      frag.appendChild(f);
+    }
+    snow.replaceChildren(frag);
+  }
+
+  // ---------- 모양별 SVG ----------
   function wishShapeSvg(shape, color) {
     const s = safeShape(shape);
     const isDark = isDarkCard(color);
@@ -779,7 +874,6 @@
         '</svg>'
       );
     }
-
     if (s === "gingerbread") {
       return (
         '<svg viewBox="0 0 42 46" aria-hidden="true">' +
@@ -794,7 +888,6 @@
         '</svg>'
       );
     }
-
     if (s === "clover") {
       return (
         '<svg viewBox="0 0 42 46" aria-hidden="true">' +
@@ -807,8 +900,6 @@
         '</svg>'
       );
     }
-
-    // 기본 오너먼트
     return (
       '<svg viewBox="0 0 42 46" aria-hidden="true">' +
       '<circle cx="21" cy="6" r="4" fill="none" stroke="#e8c373" stroke-width="2"/>' +
@@ -838,8 +929,10 @@
   }
 
   function renderTree(mustInclude) {
-    const rest = shuffle(letters.filter((l) => l !== mustInclude));
-    const picked = (mustInclude ? [mustInclude] : []).concat(rest).slice(0, TREE_COUNT);
+    const visible = letters.filter((l) => !l.hidden);
+    const includeItem = mustInclude && !mustInclude.hidden ? mustInclude : null;
+    const rest = shuffle(visible.filter((l) => l !== includeItem));
+    const picked = (includeItem ? [includeItem] : []).concat(rest).slice(0, TREE_COUNT);
     const slots = shuffle(SLOTS.slice());
     $("layer").replaceChildren(...picked.map((it, i) => makeHang(it, slots[i], i)));
     $("hint").textContent = picked.length
@@ -849,22 +942,29 @@
 
   // ---------- 목록 ----------
   function renderList() {
-    $("drawer-title").textContent = "전체 소원 (" + letters.length + (hasMore ? "+" : "") + ")";
+    const shown = isAdmin ? letters : letters.filter((l) => !l.hidden);
+    $("drawer-title").textContent = "전체 소원 (" + shown.length + (hasMore ? "+" : "") + ")";
     const list = $("list");
-    if (!letters.length) {
+    if (!shown.length) {
       const li = document.createElement("li");
       li.className = "empty";
       li.textContent = "아직 걸린 소원이 없어요";
       list.replaceChildren(li);
     } else {
-      list.replaceChildren(...letters.map((it) => {
+      list.replaceChildren(...shown.map((it) => {
         const li = document.createElement("li");
         const b = document.createElement("button");
-        b.className = "row";
+        b.className = "row" + (it.hidden ? " is-hidden" : "");
         const l1 = document.createElement("div");
         l1.className = "l1";
         const name = document.createElement("span");
         name.textContent = it.to + " · " + it.from;
+        if (it.hidden && isAdmin) {
+          const pill = document.createElement("span");
+          pill.className = "pill-hidden";
+          pill.textContent = "숨김";
+          name.appendChild(pill);
+        }
         const date = document.createElement("small");
         date.textContent = fmtDate(it.createdAt);
         l1.append(name, date);
@@ -880,32 +980,28 @@
     $("more").hidden = !hasMore;
   }
 
-  function openDrawer() {
-    $("backdrop").hidden = false;
-    $("drawer").classList.add("open");
-  }
-  function closeDrawer() {
-    $("backdrop").hidden = true;
-    $("drawer").classList.remove("open");
-  }
+  function openDrawer() { $("backdrop").hidden = false; $("drawer").classList.add("open"); }
+  function closeDrawer() { $("backdrop").hidden = true; $("drawer").classList.remove("open"); }
 
   // ---------- 모달 ----------
   function showModal(which) {
     $("read-body").hidden = which !== "read";
     $("write-body").hidden = which !== "write";
     $("chat-body").hidden = which !== "chat";
+    $("admin-body").hidden = which !== "admin";
     $("modal").hidden = false;
   }
   function closeModal() { $("modal").hidden = true; }
 
   function openLetter(it) {
+    currentItem = it;
     const col = safeColor(it.color);
     const sh = safeShape(it.shape);
     const paper = $("r-paper");
     paper.style.setProperty("--card-bg", col);
     const isDark = isDarkCard(col);
     paper.style.color = isDark ? "#f9f1df" : "#241f18";
-    $("r-tag").textContent = SHAPE_LABELS[sh] || SHAPE_LABELS.ornament;
+    $("r-tag").textContent = (SHAPE_LABELS[sh] || SHAPE_LABELS.ornament) + (it.hidden ? " · HIDDEN" : "");
     $("r-tag").style.color = isDark ? "#f5dfab" : "#b88c38";
     $("r-to").style.color = isDark ? "#f5dfab" : "#2d2418";
     $("r-from").style.color = isDark ? "#f5dfab" : "#2d2418";
@@ -917,22 +1013,36 @@
     $("r-body").textContent = it.body;
     $("r-from").textContent = "— " + it.from + " —";
     $("r-date").textContent = fmtDate(it.createdAt);
+
+    $("admin-actions").hidden = !isAdmin;
+    if (isAdmin) {
+      $("admin-hide").textContent = it.hidden ? "숨김 해제" : "숨김";
+    }
     showModal("read");
   }
 
-  // ---------- 데이터 불러오기 ----------
-  async function loadFirst() {
-    try {
-      const snap = await getDocs(query(collection(db, "letters"), orderBy("createdAt", "desc"), limit(FIRST_LOAD)));
+  // ---------- 실시간 구독 (새 소원 들어오면 관리자 화면에 스쳐 지나감) ----------
+  function subscribeLetters() {
+    const q = query(collection(db, "letters"), orderBy("createdAt", "desc"), limit(FIRST_LOAD));
+    onSnapshot(q, (snap) => {
+      if (initialSnapshotDone) {
+        snap.docChanges().forEach((change) => {
+          if (change.type === "added") {
+            const newItem = toItem(change.doc);
+            showWishTicker(newItem);
+          }
+        });
+      }
       letters = snap.docs.map(toItem);
       lastDoc = snap.docs[snap.docs.length - 1] || null;
       hasMore = snap.size === FIRST_LOAD;
+      initialSnapshotDone = true;
       renderTree();
       renderList();
-    } catch (err) {
+    }, (err) => {
       console.error(err);
       $("hint").textContent = "소원을 불러오지 못했어요. 잠시 후 새로고침해 주세요.";
-    }
+    });
   }
 
   async function loadMore() {
@@ -942,7 +1052,9 @@
       const snap = await getDocs(query(
         collection(db, "letters"), orderBy("createdAt", "desc"), startAfter(lastDoc), limit(LOAD_MORE)
       ));
-      letters = letters.concat(snap.docs.map(toItem));
+      const existingIds = new Set(letters.map((l) => l.id));
+      const added = snap.docs.map(toItem).filter((it) => !existingIds.has(it.id));
+      letters = letters.concat(added);
       if (snap.docs.length) lastDoc = snap.docs[snap.docs.length - 1];
       hasMore = snap.size === LOAD_MORE;
       renderList();
@@ -955,6 +1067,72 @@
   }
 
   // ---------- 이벤트 ----------
+  $("open-admin").addEventListener("click", () => {
+    if (isAdmin) {
+      setAdminMode(false);
+    } else {
+      $("admin-error").hidden = true;
+      $("admin-pw").value = "";
+      showModal("admin");
+      setTimeout(() => $("admin-pw").focus(), 50);
+    }
+  });
+
+  $("admin-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if ($("admin-pw").value.trim() === ADMIN_PW) {
+      closeModal();
+      setAdminMode(true);
+    } else {
+      $("admin-error").hidden = false;
+      $("admin-error").textContent = "비밀번호가 맞지 않아요.";
+    }
+  });
+
+  $("admin-edit").addEventListener("click", () => {
+    if (!isAdmin || !currentItem) return;
+    editingId = currentItem.id;
+    $("form-title").textContent = "소원 수정";
+    $("submit").textContent = "수정 저장";
+    $("to").value = currentItem.to;
+    $("body").value = currentItem.body;
+    $("from").value = currentItem.from;
+    $("cnt").textContent = currentItem.body.length;
+    const colRadio = document.querySelector('input[name="color"][value="' + safeColor(currentItem.color) + '"]');
+    if (colRadio) colRadio.checked = true;
+    const shRadio = document.querySelector('input[name="shape"][value="' + safeShape(currentItem.shape) + '"]');
+    if (shRadio) shRadio.checked = true;
+    $("error").hidden = true;
+    showModal("write");
+  });
+
+  $("admin-hide").addEventListener("click", async () => {
+    if (!isAdmin || !currentItem) return;
+    const nextHidden = !currentItem.hidden;
+    try {
+      await updateDoc(doc(db, "letters", currentItem.id), { hidden: nextHidden });
+      currentItem.hidden = nextHidden;
+      closeModal();
+      toast(nextHidden ? "소원을 숨겼어요" : "숨김을 해제했어요");
+    } catch (err) {
+      console.error(err);
+      toast("숨김 처리에 실패했어요. Firestore 규칙을 확인해 주세요.");
+    }
+  });
+
+  $("admin-delete").addEventListener("click", async () => {
+    if (!isAdmin || !currentItem) return;
+    if (!confirm("이 소원을 정말 삭제할까요?")) return;
+    try {
+      await deleteDoc(doc(db, "letters", currentItem.id));
+      closeModal();
+      toast("소원을 삭제했어요");
+    } catch (err) {
+      console.error(err);
+      toast("삭제에 실패했어요. Firestore 규칙을 확인해 주세요.");
+    }
+  });
+
   $("open-chat").addEventListener("click", () => showModal("chat"));
   $("copy-chat").addEventListener("click", async () => {
     try {
@@ -970,7 +1148,15 @@
   $("backdrop").addEventListener("click", closeDrawer);
   $("more").addEventListener("click", loadMore);
   $("shuffle").addEventListener("click", () => renderTree());
-  $("write").addEventListener("click", () => { $("error").hidden = true; showModal("write"); });
+  $("write").addEventListener("click", () => {
+    editingId = null;
+    $("form").reset();
+    $("cnt").textContent = "0";
+    $("form-title").textContent = "소원 걸기";
+    $("submit").textContent = "트리에 소원 걸기";
+    $("error").hidden = true;
+    showModal("write");
+  });
   $("modal-close").addEventListener("click", closeModal);
   $("modal").addEventListener("click", (e) => { if (e.target === $("modal")) closeModal(); });
   document.addEventListener("keydown", (e) => {
@@ -983,7 +1169,8 @@
     e.preventDefault();
     $("error").hidden = true;
     $("submit").disabled = true;
-    $("submit").textContent = "거는 중...";
+    const isEditing = Boolean(editingId && isAdmin);
+    $("submit").textContent = isEditing ? "저장 중..." : "거는 중...";
     const data = {
       to: $("to").value.trim(),
       from: $("from").value.trim(),
@@ -992,29 +1179,34 @@
       shape: safeShape(document.querySelector("input[name=shape]:checked").value)
     };
     try {
-      const ref = await addDoc(collection(db, "letters"), { ...data, createdAt: serverTimestamp() });
-      const item = { id: ref.id, ...data, createdAt: new Date() };
-      letters.unshift(item);
-      $("form").reset();
-      $("cnt").textContent = "0";
-      closeModal();
-      renderTree(item);
-      renderList();
-      playSparkleSound();
-      toast("트리에 소원을 걸었어요");
+      if (isEditing) {
+        await updateDoc(doc(db, "letters", editingId), data);
+        editingId = null;
+        closeModal();
+        toast("소원을 수정했어요");
+      } else {
+        await addDoc(collection(db, "letters"), { ...data, createdAt: serverTimestamp() });
+        $("form").reset();
+        $("cnt").textContent = "0";
+        closeModal();
+        playSparkleSound();
+        toast("트리에 소원을 걸었어요");
+      }
     } catch (err) {
       console.error(err);
       $("error").hidden = false;
-      $("error").textContent = "저장하지 못했어요. 잠시 후 다시 시도해 주세요.";
+      $("error").textContent = isEditing
+        ? "수정하지 못했어요. Firestore 규칙을 확인해 주세요."
+        : "저장하지 못했어요. 잠시 후 다시 시도해 주세요.";
     } finally {
       $("submit").disabled = false;
-      $("submit").textContent = "트리에 소원 걸기";
+      $("submit").textContent = editingId ? "수정 저장" : "트리에 소원 걸기";
     }
   });
 
   // ---------- 시작 ----------
   initSnow();
-  loadFirst();
+  subscribeLetters();
 </script>
 </body>
 </html>
